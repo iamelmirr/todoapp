@@ -156,6 +156,33 @@ await step('nudge in local mode explains it needs the cloud', async () => {
   await page.waitForTimeout(400);
 });
 
+await step('activity feed shows my prayer and demo partner events', async () => {
+  await id(page, 'activity-feed').scrollIntoViewIfNeeded();
+  const t = await id(page, 'activity-feed').innerText();
+  expect(/Klanjao si podne/.test(t), t.slice(0, 200));
+  await id(page, 'daily-inspiration').waitFor();
+  await shot(page, '04b-today-bottom');
+  await page.evaluate(() => window.scrollTo(0, 0));
+});
+
+await step('tespih: tap 33 times reaches the goal and team total updates', async () => {
+  await id(page, 'tespih-card').scrollIntoViewIfNeeded();
+  await id(page, 'tespih-card').click();
+  await id(page, 'tespih-screen').waitFor();
+  await id(page, 'tespih-kind-subhanallah').click();
+  for (let i = 0; i < 33; i++) await id(page, 'tespih-tap').click({ delay: 5 });
+  await page.waitForTimeout(600);
+  const n = (await id(page, 'tespih-count').innerText()).trim();
+  expect(n.startsWith('33'), `count=${n}`);
+  const team = await id(page, 'tespih-team').innerText();
+  expect(/33/.test(team), team);
+  await shot(page, '11-tespih');
+  await id(page, 'tespih-undo').click();
+  expect((await id(page, 'tespih-count').innerText()).trim().startsWith('32'), 'undo');
+  await id(page, 'tespih-close').click();
+  await id(page, 'today').waitFor();
+});
+
 await step('yesterday: can navigate back and mark a missed prayer (adds kaza)', async () => {
   await id(page, 'day-prev').click();
   await page.waitForTimeout(300);

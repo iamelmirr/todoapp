@@ -10,7 +10,13 @@ import { CoupleCard } from '@/components/today/CoupleCard';
 import { HeroCard } from '@/components/today/HeroCard';
 import { PrayerRow, SunriseRow } from '@/components/today/PrayerRow';
 import { PrayerSheet } from '@/components/today/PrayerSheet';
-import { Card } from '@/components/ui';
+import { Card, SectionHeader } from '@/components/ui';
+import { Celebration, useCelebration } from '@/components/Celebration';
+import { TespihCard } from '@/components/tespih/TespihCard';
+import { ActivityFeed } from '@/components/today/ActivityFeed';
+import { DailyInspiration } from '@/components/today/DailyInspiration';
+import { NudgeBanner } from '@/components/today/NudgeBanner';
+import { SpecialDayCard } from '@/components/today/SpecialDayCard';
 import { useApp, useTimesGetter } from '@/data/store';
 import { addDays, dayKey, formatLongDate, parseDay } from '@/lib/dates';
 import { formatHijri } from '@/lib/hijri';
@@ -35,6 +41,7 @@ export default function Today() {
   const nudge = useApp((s) => s.nudge);
   const partner = partnerOf(me);
   const toast = useToast();
+  const celebration = useCelebration();
 
   const state = useMemo(() => vakatState(now, dayKey(now), getTimes), [now, getTimes]);
   const [offset, setOffset] = useState(0); // 0 = current prayer day, -1 = day before, …
@@ -68,6 +75,13 @@ export default function Today() {
             {formatLongDate(viewDay)} <Text variant="label" tone="gold">· {times.hijri ?? formatHijri(parseDay(viewDay))}</Text>
           </Text>
         </Animated.View>
+
+        {offset === 0 && (
+          <View style={{ gap: space.md, marginBottom: space.lg }}>
+            <SpecialDayCard now={now} />
+            <NudgeBanner me={me} current={state.current} onOpen={(slot) => setOpen(slot)} />
+          </View>
+        )}
 
         {offset === 0 && (
           <Animated.View entering={FadeInDown.duration(420).easing(ease)}>
@@ -148,7 +162,23 @@ export default function Today() {
             </React.Fragment>
           ))}
         </Animated.View>
+
+        {offset === 0 && (
+          <>
+            <View style={{ marginTop: space.xxl }}>
+              <SectionHeader title="Zikr" />
+              <TespihCard />
+            </View>
+            <View style={{ marginTop: space.xxl }}>
+              <ActivityFeed me={me} />
+            </View>
+            <View style={{ marginTop: space.xxl }}>
+              <DailyInspiration day={state.prayerDay} />
+            </View>
+          </>
+        )}
       </Screen>
+      <Celebration trigger={celebration.trigger} />
 
       <PrayerSheet
         slot={openSlot}
@@ -164,7 +194,15 @@ export default function Today() {
           // keep the sheet open when only džemat changed; close on a status pick
           if (!existing || existing.status !== status) {
             setOpen(null);
-            if (status === 'on_time') toast.show({ text: 'Neka je primljeno 🤍', icon: 'check' });
+            const after = useApp.getState().logs;
+            const meDone = dayComplete(after, me, openSlot.day);
+            if (meDone && dayComplete(after, partner, openSlot.day)) {
+              celebration.fire();
+              toast.show({ text: 'MašaAllah! Svih pet, oboje 🤍', icon: 'sparkle' });
+            } else if (meDone && !existing) {
+              celebration.fire();
+              toast.show({ text: 'Svih pet danas. Svaka čast! ✨', icon: 'sparkle' });
+            } else if (status === 'on_time') toast.show({ text: 'Neka je primljeno 🤍', icon: 'check' });
           }
         }}
         onClear={() => {
