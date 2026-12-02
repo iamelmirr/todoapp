@@ -166,18 +166,25 @@ await step('yesterday: can navigate back and mark a missed prayer (adds kaza)', 
   await id(page, 'day-today').click();
 });
 
-await step('competition: score = 3 (sabah) + 4 (podne+džemat)', async () => {
-  await id(page, 'tab-takmicenje').click();
+await step('zajedno: team ring, challenges, score = 3 (sabah) + 4 (podne+džemat)', async () => {
+  await id(page, 'tab-zajedno').click();
+  await id(page, 'team-ring').waitFor();
+  const ring = await id(page, 'team-prayed').innerText();
+  expect(Number(ring.trim()) >= 2, `team prayed=${ring}`);
+  expect((await page.getByTestId(/^challenge-/).count()) === 3, 'three challenges');
   await id(page, 'score-elmo').waitFor();
   const s = await id(page, 'score-elmo').innerText();
   expect(s.trim() === '7', `score-elmo=${s}`);
-  await page.getByText('Gubitnik časti kafom ☕').first().click();
+  await shot(page, '06-zajedno');
+  await page.getByText('Šetnja i kafa ☕').first().click();
   await page.waitForTimeout(300);
-  expect((await id(page, 'wager-input').inputValue()).includes('kafom'), 'wager saved');
-  await shot(page, '06-competition');
+  expect((await id(page, 'wager-input').inputValue()).includes('kafa'), 'reward saved');
+  await id(page, 'details-toggle').click();
+  await id(page, 'details').waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
 });
 
-await step('competition: month view', async () => {
+await step('zajedno: month view', async () => {
   await id(page, 'period-month').click();
   await page.waitForTimeout(400);
   expect((await id(page, 'score-elmo').innerText()).trim() === '7', 'month includes this week');
