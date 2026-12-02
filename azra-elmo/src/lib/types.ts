@@ -32,3 +32,28 @@ export interface NotificationPrefs {
   reminderBefore: number;
   partnerActivity: boolean;
 }
+
+export type DhikrKind = 'subhanallah' | 'elhamdulillah' | 'allahuekber' | 'salavat' | 'istigfar';
+export const DHIKR_KINDS: DhikrKind[] = ['subhanallah', 'elhamdulillah', 'allahuekber', 'salavat', 'istigfar'];
+
+/** how many times `person` said `kind` on `day` */
+export interface DhikrEntry {
+  person: Person;
+  day: DayKey;
+  kind: DhikrKind;
+  count: number;
+}
+
+export type ActivityKind = 'prayed' | 'nudge' | 'day_complete' | 'dhikr_goal';
+
+/** A small shared feed: "Azra je klanjala podne", "Elmo te podsjetio", … */
+export interface ActivityEvent {
+  id: string;
+  person: Person;
+  kind: ActivityKind;
+  prayer?: PrayerKey;
+  status?: PrayerStatus;
+  jamaah?: boolean;
+  dhikr?: DhikrKind;
+  at: string; // ISO
+}

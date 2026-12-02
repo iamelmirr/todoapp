@@ -12,10 +12,11 @@ import { addDays, dayKey } from '@/lib/dates';
 import { demoHistory } from '@/lib/demo';
 import { planNotifications } from '@/lib/notificationPlan';
 import { PERSON_NAME, PRAYER_ACC, PRAYER_NAME, partnerOf, verb } from '@/lib/people';
-import { hasStarted } from '@/lib/prayerTimes';
-import { logKey, type LogMap } from '@/lib/scoring';
+import { hasStarted, PRAYER_START } from '@/lib/prayerTimes';
+import { dayComplete, isPrayed, logKey, type LogMap } from '@/lib/scoring';
+import { DHIKR_META, dhikrKey, type DhikrMap } from '@/lib/team';
 import type {
-  DayKey, NotificationPrefs, Person, PrayerKey, PrayerLog, PrayerStatus, ThemePref,
+  ActivityEvent, DayKey, DhikrKind, NotificationPrefs, Person, PrayerKey, PrayerLog, PrayerStatus, ThemePref,
 } from '@/lib/types';
 
 const SETTINGS_KEY = 'ae.settings.v1';
@@ -32,6 +33,8 @@ export interface Settings {
   coupleCode: string | null;
   /** local mode: show a generated partner history so screens aren't empty */
   demoPartner: boolean;
+  /** ISO time of the newest activity event the user has seen (for the unread dot) */
+  seenEventsAt: string | null;
 }
 
 export const defaultSettings: Settings = {
@@ -48,6 +51,7 @@ export const defaultSettings: Settings = {
   coupleId: null,
   coupleCode: null,
   demoPartner: true,
+  seenEventsAt: null,
 };
 
 type SyncState = 'idle' | 'syncing' | 'error';
@@ -63,6 +67,9 @@ interface AppState {
   sync: SyncState;
   /** bumps when vaktija.ba data arrives so time-derived UI re-renders */
   timesVersion: number;
+  dhikr: DhikrMap;
+  /** shared activity feed, newest first */
+  events: ActivityEvent[];
 
   hydrate(): Promise<void>;
   updateSettings(patch: Partial<Settings>): Promise<void>;
@@ -70,6 +77,10 @@ interface AppState {
   adjustQada(delta: number): Promise<void>;
   setWager(weekStart: DayKey, text: string): Promise<void>;
   nudge(prayer: PrayerKey): Promise<'sent' | 'no-token' | 'failed'>;
+  /** add `delta` (can be negative) to my count for today; returns the new count */
+  addDhikr(kind: DhikrKind, delta: number, day?: DayKey): number;
+  resetDhikr(kind: DhikrKind, day?: DayKey): void;
+  markEventsSeen(): void;
   createCouple(): Promise<string>;
   joinCouple(code: string): Promise<void>;
   reschedule(): Promise<void>;
@@ -80,6 +91,8 @@ let backend: Backend = createLocalBackend();
 let unsubscribe: (() => void) | null = null;
 
 const emptyPeople = <T,>(v: T): Record<Person, T> => ({ azra: v, elmo: v });
+const newId = (p: Person) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+const dhikrTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 export const useApp = create<AppState>((set, get) => {
   const saveSettings = () => kv.set(SETTINGS_KEY, get().settings);
@@ -102,6 +115,8 @@ export const useApp = create<AppState>((set, get) => {
         wagers: Object.fromEntries(snap.wagers.map((w) => [w.weekStart, w.text])),
         pushTokens,
         partnerJoined: backend.kind === 'local' ? get().settings.demoPartner : snap.members.some((m) => m.person !== me),
+        dhikr: Object.fromEntries(snap.dhikr.map((d) => [dhikrKey(d.person, d.day, d.kind), d.count])),
+        events: [...snap.events].sort((a, b) => b.at.localeCompare(a.at)),
         sync: 'idle',
       });
     } catch {
@@ -126,6 +141,13 @@ export const useApp = create<AppState>((set, get) => {
           pushTokens: { ...s.pushTokens, [person]: token },
           partnerJoined: s.partnerJoined || person !== s.settings.me,
         })),
+      onDhikr: (e) => {
+        // our own pending local taps win over echoes of older values
+        if (e.person === get().settings.me && dhikrTimers.has(dhikrKey(e.person, e.day, e.kind))) return;
+        set((s) => ({ dhikr: { ...s.dhikr, [dhikrKey(e.person, e.day, e.kind)]: e.count } }));
+      },
+      onEvent: (ev) =>
+        set((s) => (s.events.some((x) => x.id === ev.id) ? s : { events: [ev, ...s.events].slice(0, 60) })),
     });
   }
 
@@ -136,7 +158,25 @@ export const useApp = create<AppState>((set, get) => {
     const now = new Date();
     const partner = partnerOf(settings.me);
     const local = backend as ReturnType<typeof createLocalBackend>;
-    await local.seed(demoHistory(partner, today, (p, d) => hasStarted(p, d, now, timesFor)));
+    const history = demoHistory(partner, today, (p, d) => hasStarted(p, d, now, timesFor));
+    const times = timesFor(today);
+    const events: ActivityEvent[] = history
+      .filter((l) => l.day === today && (l.status === 'on_time' || l.status === 'late'))
+      .map((l) => ({
+        id: `demo-${l.day}-${l.prayer}`,
+        person: partner,
+        kind: 'prayed',
+        prayer: l.prayer,
+        status: l.status,
+        jamaah: l.jamaah,
+        at: new Date(times[PRAYER_START[l.prayer]].getTime() + 12 * 60_000).toISOString(),
+      }));
+    await local.seed(history, events);
+    const snap = await local.load(today);
+    if (!snap.dhikr.some((d) => d.person === partner && d.day === today)) {
+      await local.saveDhikr({ person: partner, day: today, kind: 'salavat', count: 47 });
+      await local.saveDhikr({ person: partner, day: today, kind: 'subhanallah', count: 33 });
+    }
   }
 
   async function registerPushToken() {
@@ -161,6 +201,14 @@ export const useApp = create<AppState>((set, get) => {
     attachRealtime();
   }
 
+  async function pushEvent(ev: Omit<ActivityEvent, 'id' | 'at' | 'person'>) {
+    const me = get().settings.me;
+    if (!me) return;
+    const event: ActivityEvent = { ...ev, id: newId(me), person: me, at: new Date().toISOString() };
+    set((s) => ({ events: [event, ...s.events].slice(0, 60) }));
+    await backend.addEvent(event).catch(() => {});
+  }
+
   async function notifyPartner(title: string, body: string) {
     const { settings, pushTokens } = get();
     if (!settings.me) return 'no-token' as const;
@@ -179,6 +227,8 @@ export const useApp = create<AppState>((set, get) => {
     partnerJoined: false,
     sync: 'idle',
     timesVersion: 0,
+    dhikr: {},
+    events: [],
 
     async hydrate() {
       const stored = await kv.get<Partial<Settings>>(SETTINGS_KEY, {});
@@ -251,7 +301,11 @@ export const useApp = create<AppState>((set, get) => {
         return;
       }
       void get().reschedule();
-      const isNewPrayed = log && (log.status === 'on_time' || log.status === 'late') && !prev;
+      const isNewPrayed = log && (log.status === 'on_time' || log.status === 'late') && !isPrayed(prev?.status);
+      if (isNewPrayed) {
+        void pushEvent({ kind: 'prayed', prayer, status: log!.status, jamaah: log!.jamaah });
+        if (dayComplete(get().logs, me, day)) void pushEvent({ kind: 'day_complete' });
+      }
       if (isNewPrayed && day === dayKey(new Date())) {
         void notifyPartner(
           `${PERSON_NAME[me]} je ${verb(me, 'klanjao', 'klanjala')} ${PRAYER_ACC[prayer]} ${log!.jamaah ? 'u džematu 🕌' : '🤍'}`,
@@ -276,10 +330,45 @@ export const useApp = create<AppState>((set, get) => {
     async nudge(prayer) {
       const me = get().settings.me;
       if (!me) return 'failed';
+      // always lands in the shared feed, so it reaches the partner even without push (e.g. free iOS build)
+      void pushEvent({ kind: 'nudge', prayer });
       return notifyPartner(
         `${PERSON_NAME[me]} te podsjeća 💚`,
         `${PRAYER_NAME[prayer]} još čeka. Hajde, stigneš!`,
       );
+    },
+
+    addDhikr(kind, delta, day = dayKey(new Date())) {
+      const me = get().settings.me;
+      if (!me) return 0;
+      const key = dhikrKey(me, day, kind);
+      const prev = get().dhikr[key] ?? 0;
+      const next = Math.max(0, prev + delta);
+      set((s) => ({ dhikr: { ...s.dhikr, [key]: next } }));
+      const goal = DHIKR_META[kind].goal;
+      if (prev < goal && next >= goal) void pushEvent({ kind: 'dhikr_goal', dhikr: kind });
+      // taps come fast; write the absolute count once things settle
+      const t = dhikrTimers.get(key);
+      if (t) clearTimeout(t);
+      dhikrTimers.set(
+        key,
+        setTimeout(() => {
+          dhikrTimers.delete(key);
+          void backend.saveDhikr({ person: me, day, kind, count: get().dhikr[key] ?? 0 }).catch(() => set({ sync: 'error' }));
+        }, 600),
+      );
+      return next;
+    },
+
+    resetDhikr(kind, day = dayKey(new Date())) {
+      const me = get().settings.me;
+      if (!me) return;
+      get().addDhikr(kind, -(get().dhikr[dhikrKey(me, day, kind)] ?? 0), day);
+    },
+
+    markEventsSeen() {
+      const newest = get().events[0]?.at ?? null;
+      if (newest && newest !== get().settings.seenEventsAt) void get().updateSettings({ seenEventsAt: newest });
     },
 
     async createCouple() {
@@ -334,6 +423,8 @@ export const useApp = create<AppState>((set, get) => {
         wagers: {},
         pushTokens: emptyPeople<string | null>(null),
         partnerJoined: false,
+        dhikr: {},
+        events: [],
       });
     },
   };

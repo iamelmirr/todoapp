@@ -4,7 +4,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 export type IconName =
   | 'home' | 'trophy' | 'chart' | 'settings' | 'check' | 'clock' | 'repeat' | 'x' | 'flame'
   | 'bell' | 'bellOff' | 'users' | 'mosque' | 'chevronRight' | 'chevronLeft' | 'sun' | 'moon'
-  | 'sunrise' | 'sparkle' | 'minus' | 'plus' | 'edit' | 'pin' | 'link' | 'copy' | 'cloud' | 'heart';
+  | 'sunrise' | 'sparkle' | 'minus' | 'plus' | 'edit' | 'pin' | 'link' | 'copy' | 'cloud' | 'heart'
+  | 'beads' | 'gift' | 'book' | 'target' | 'bolt' | 'quote' | 'reset' | 'calendar' | 'activity' | 'star';
 
 const paths: Record<IconName, (c: string) => React.ReactNode> = {
   home: (c) => <Path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z" stroke={c} />,
@@ -68,6 +69,33 @@ const paths: Record<IconName, (c: string) => React.ReactNode> = {
   link: (c) => <Path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke={c} />,
   copy: (c) => <Path d="M9 9h10v11H9zM15 9V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h4" stroke={c} />,
   cloud: (c) => <Path d="M7.5 18.5a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.4 1.6 3.8 3.8 0 0 1-.5 7.4H7.5Z" stroke={c} />,
+  beads: (c) => (
+    <>
+      <Circle cx="12" cy="4.5" r="1.6" stroke={c} />
+      <Circle cx="17.3" cy="6.7" r="1.6" stroke={c} />
+      <Circle cx="19.5" cy="12" r="1.6" stroke={c} />
+      <Circle cx="17.3" cy="17.3" r="1.6" stroke={c} />
+      <Circle cx="6.7" cy="6.7" r="1.6" stroke={c} />
+      <Circle cx="4.5" cy="12" r="1.6" stroke={c} />
+      <Circle cx="6.7" cy="17.3" r="1.6" stroke={c} />
+      <Path d="M12 17v4.5M10.5 21.5h3" stroke={c} />
+    </>
+  ),
+  gift: (c) => <Path d="M4 9.5h16V13H4zM5.5 13v7h13v-7M12 9.5V20M12 9.5S10.8 5 8.4 5a2 2 0 0 0 0 4.5H12Zm0 0S13.2 5 15.6 5a2 2 0 0 1 0 4.5H12Z" stroke={c} />,
+  book: (c) => <Path d="M12 6.5C10 5 7.5 4.5 4.5 4.8v13.5c3-.3 5.5.2 7.5 1.7 2-1.5 4.5-2 7.5-1.7V4.8c-3-.3-5.5.2-7.5 1.7ZM12 6.5V20" stroke={c} />,
+  target: (c) => (
+    <>
+      <Circle cx="12" cy="12" r="8" stroke={c} />
+      <Circle cx="12" cy="12" r="4.5" stroke={c} />
+      <Circle cx="12" cy="12" r="1.2" stroke={c} />
+    </>
+  ),
+  bolt: (c) => <Path d="M13 3.5 5.5 13.5H12l-1 7 7.5-10H12l1-7Z" stroke={c} />,
+  quote: (c) => <Path d="M5 17.5c0-4 1.3-7.5 4.5-9.5M5 13h3.5v4.5H5zM13.5 17.5c0-4 1.3-7.5 4.5-9.5M13.5 13H17v4.5h-3.5z" stroke={c} />,
+  reset: (c) => <Path d="M5 12a7 7 0 1 0 2.1-5M5 4.5V9h4.5" stroke={c} />,
+  calendar: (c) => <Path d="M5 6.5h14v13H5zM5 10.5h14M9 4v4M15 4v4" stroke={c} />,
+  activity: (c) => <Path d="M3.5 12h3.5l2.5-6 5 12 2.5-6h3.5" stroke={c} />,
+  star: (c) => <Path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6L12 4Z" stroke={c} />,
   heart: (c) => <Path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20Z" stroke={c} />,
 };
 

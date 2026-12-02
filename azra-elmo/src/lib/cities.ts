@@ -9,6 +9,7 @@ export interface City {
 }
 
 export const CITIES: City[] = [
+  { id: 'banovici', name: 'Banovići', country: 'BiH', lat: 44.4086, lng: 18.5294, vaktija: true },
   { id: 'sarajevo', name: 'Sarajevo', country: 'BiH', lat: 43.8563, lng: 18.4131, vaktija: true },
   { id: 'banja-luka', name: 'Banja Luka', country: 'BiH', lat: 44.7722, lng: 17.191, vaktija: true },
   { id: 'bihac', name: 'Bihać', country: 'BiH', lat: 44.8169, lng: 15.8708, vaktija: true },
@@ -49,7 +50,7 @@ export const CITIES: City[] = [
   { id: 'stokholm', name: 'Stokholm', country: 'Švedska', lat: 59.3293, lng: 18.0686, vaktija: false },
 ];
 
-export const DEFAULT_CITY = CITIES[0];
+export const DEFAULT_CITY = CITIES[0]; // Banovići — your home
 
 export function findCity(id: string | undefined | null): City {
   return CITIES.find((c) => c.id === id) ?? DEFAULT_CITY;

@@ -12,7 +12,7 @@ import { space } from '@/theme/tokens';
 
 const TABS: Record<string, { label: string; icon: IconName }> = {
   index: { label: 'Danas', icon: 'home' },
-  takmicenje: { label: 'Takmičenje', icon: 'trophy' },
+  zajedno: { label: 'Zajedno', icon: 'users' },
   statistika: { label: 'Statistika', icon: 'chart' },
   postavke: { label: 'Postavke', icon: 'settings' },
 };
@@ -78,7 +78,7 @@ export default function TabsLayout() {
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: c.bg }, animation: 'fade' }}
     >
       <Tabs.Screen name="index" />
-      <Tabs.Screen name="takmicenje" />
+      <Tabs.Screen name="zajedno" />
       <Tabs.Screen name="statistika" />
       <Tabs.Screen name="postavke" />
     </Tabs>

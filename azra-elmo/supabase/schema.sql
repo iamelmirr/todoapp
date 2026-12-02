@@ -43,6 +43,28 @@ create table if not exists public.wagers (
   primary key (couple_id, week_start)
 );
 
+create table if not exists public.dhikr (
+  couple_id uuid not null references public.couples (id) on delete cascade,
+  person text not null check (person in ('azra', 'elmo')),
+  day date not null,
+  kind text not null check (kind in ('subhanallah', 'elhamdulillah', 'allahuekber', 'salavat', 'istigfar')),
+  count integer not null default 0 check (count >= 0),
+  primary key (couple_id, person, day, kind)
+);
+
+create table if not exists public.events (
+  id text primary key,
+  couple_id uuid not null references public.couples (id) on delete cascade,
+  person text not null check (person in ('azra', 'elmo')),
+  kind text not null check (kind in ('prayed', 'nudge', 'day_complete', 'dhikr_goal')),
+  prayer text,
+  status text,
+  jamaah boolean,
+  dhikr text,
+  at timestamptz not null default now()
+);
+create index if not exists events_couple_at on public.events (couple_id, at desc);
+
 -- whose couple am I in?
 create or replace function public.my_couple_id() returns uuid
 language sql stable security definer set search_path = public as $$
@@ -60,6 +82,8 @@ alter table public.members enable row level security;
 alter table public.prayer_logs enable row level security;
 alter table public.qada enable row level security;
 alter table public.wagers enable row level security;
+alter table public.dhikr enable row level security;
+alter table public.events enable row level security;
 
 drop policy if exists "couple read" on public.couples;
 create policy "couple read" on public.couples for select using (id = public.my_couple_id());
@@ -89,6 +113,19 @@ drop policy if exists "wagers rw" on public.wagers;
 create policy "wagers rw" on public.wagers for all
   using (couple_id = public.my_couple_id())
   with check (couple_id = public.my_couple_id());
+
+drop policy if exists "dhikr read" on public.dhikr;
+create policy "dhikr read" on public.dhikr for select using (couple_id = public.my_couple_id());
+drop policy if exists "dhikr write" on public.dhikr;
+create policy "dhikr write" on public.dhikr for all
+  using (couple_id = public.my_couple_id() and person = public.my_person())
+  with check (couple_id = public.my_couple_id() and person = public.my_person());
+
+drop policy if exists "events read" on public.events;
+create policy "events read" on public.events for select using (couple_id = public.my_couple_id());
+drop policy if exists "events insert" on public.events;
+create policy "events insert" on public.events for insert
+  with check (couple_id = public.my_couple_id() and person = public.my_person());
 
 -- Create a couple and join it as `p_person`. Returns the invite code.
 create or replace function public.create_couple(p_person text) returns text
@@ -134,4 +171,6 @@ do $$ begin
   begin alter publication supabase_realtime add table public.qada; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.wagers; exception when duplicate_object then null; end;
   begin alter publication supabase_realtime add table public.members; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.dhikr; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.events; exception when duplicate_object then null; end;
 end $$;
