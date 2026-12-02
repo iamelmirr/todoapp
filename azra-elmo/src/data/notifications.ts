@@ -100,3 +100,13 @@ export async function sendPush(to: string, title: string, body: string): Promise
     return false;
   }
 }
+
+/** Show a notification right now (used when a partner event arrives over realtime). */
+export async function presentLocal(title: string, body: string) {
+  if (!supported) return;
+  if ((await notificationPermission()) !== 'granted') return;
+  await Notifications.scheduleNotificationAsync({
+    content: { title, body, sound: 'default' },
+    trigger: null,
+  }).catch(() => {});
+}

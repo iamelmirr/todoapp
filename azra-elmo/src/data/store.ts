@@ -4,7 +4,7 @@ import type { Backend } from './backend';
 import { createCloudBackend, createCouple, joinCouple } from './cloudBackend';
 import { kv } from './kv';
 import { clearLocalData, createLocalBackend } from './localBackend';
-import { applySchedule, getPushToken, sendPush } from './notifications';
+import { applySchedule, getPushToken, presentLocal, sendPush } from './notifications';
 import { cloudConfigured } from './supabase';
 import { getTimes, loadTimesCache, prefetchVaktija } from './times';
 import { DEFAULT_CITY } from '@/lib/cities';
@@ -146,8 +146,17 @@ export const useApp = create<AppState>((set, get) => {
         if (e.person === get().settings.me && dhikrTimers.has(dhikrKey(e.person, e.day, e.kind))) return;
         set((s) => ({ dhikr: { ...s.dhikr, [dhikrKey(e.person, e.day, e.kind)]: e.count } }));
       },
-      onEvent: (ev) =>
-        set((s) => (s.events.some((x) => x.id === ev.id) ? s : { events: [ev, ...s.events].slice(0, 60) })),
+      onEvent: (ev) => {
+        if (get().events.some((x) => x.id === ev.id)) return;
+        set((s) => ({ events: [ev, ...s.events].slice(0, 60) }));
+        // realtime nudge from the partner: show it even when push isn't available (free iOS build)
+        if (ev.kind === 'nudge' && ev.person !== get().settings.me && get().settings.notif.partnerActivity) {
+          void presentLocal(
+            `${PERSON_NAME[ev.person]} te podsjeća 💚`,
+            ev.prayer ? `${PRAYER_NAME[ev.prayer]} još čeka. Hajde, stigneš!` : 'Vrijeme je za namaz.',
+          );
+        }
+      },
     });
   }
 

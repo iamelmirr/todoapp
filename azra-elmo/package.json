@@ -1,5 +1,5 @@
 {
-  "name": "azra-elmo",
+  "name": "nas-namaz",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
@@ -52,7 +52,9 @@
     "test": "jest",
     "test:e2e": "node tests/e2e/run.mjs",
     "export:web": "expo export -p web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "ios:free": "IOS_FREE=1 expo prebuild -p ios --clean && open ios/*.xcworkspace",
+    "android:apk": "eas build -p android --profile preview"
   },
   "private": true,
   "jest": {

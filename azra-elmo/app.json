@@ -1,18 +1,19 @@
 {
   "expo": {
-    "name": "Azra & Elmo",
-    "slug": "azra-elmo",
+    "name": "Naš namaz",
+    "slug": "nas-namaz",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "ba.azraelmo.namaz",
+      "bundleIdentifier": "ba.nasnamaz.app",
       "infoPlist": {
         "UIBackgroundModes": [
           "remote-notification"
-        ]
+        ],
+        "CFBundleDisplayName": "Naš namaz"
       }
     },
     "android": {
@@ -23,12 +24,12 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "ba.azraelmo.namaz"
+      "package": "ba.nasnamaz.app"
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "Azra & Elmo",
-      "shortName": "Azra & Elmo",
+      "name": "Naš namaz",
+      "shortName": "Naš namaz",
       "themeColor": "#14382E",
       "backgroundColor": "#F5EFE3",
       "output": "single"
@@ -54,7 +55,7 @@
         }
       ]
     ],
-    "scheme": "azraelmo",
+    "scheme": "nasnamaz",
     "experiments": {
       "typedRoutes": false
     }

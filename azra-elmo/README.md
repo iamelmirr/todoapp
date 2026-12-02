@@ -1,124 +1,135 @@
-# Azra & Elmo 🤍
+# Naš namaz 🤍
 
-Aplikacija samo za vas dvoje: vaktovi, podsjetnici, praćenje namaza i blago takmičenje u dobru.
-Radi na **iPhoneu** (Azra) i **Androidu / Xiaomi** (Elmo) iz istog koda (Expo / React Native).
+Aplikacija samo za Azru i Elmu: vaktovi za Banoviće, podsjetnici, zajednički ciljevi i blago takmičenje u dobru.
+Radi na **iPhoneu** (Azra) i na **Androidu / Xiaomi** (Elmo) iz istog koda (Expo / React Native). **Sve je besplatno.**
 
-| Dobrodošlica | Danas | Označavanje | Takmičenje |
+| Dobrodošlica | Danas | Označavanje | Zajedno |
 |---|---|---|---|
-| ![](docs/screenshots/01-welcome.png) | ![](docs/screenshots/04-today.png) | ![](docs/screenshots/05-sheet.png) | ![](docs/screenshots/06-competition.png) |
+| ![](docs/screenshots/01-welcome.png) | ![](docs/screenshots/04-today.png) | ![](docs/screenshots/05-sheet.png) | ![](docs/screenshots/06-zajedno.png) |
 
-| Statistika | Postavke | Tamna tema | Mali ekran |
+| Tespih | Statistika | Tamna tema | Mali ekran |
 |---|---|---|---|
-| ![](docs/screenshots/07-stats.png) | ![](docs/screenshots/08-settings.png) | ![](docs/screenshots/09-today-dark.png) | ![](docs/screenshots/10-today-azra-dark-small.png) |
+| ![](docs/screenshots/11-tespih.png) | ![](docs/screenshots/07-stats.png) | ![](docs/screenshots/09-today-dark.png) | ![](docs/screenshots/10-today-azra-dark-small.png) |
 
 ## Šta sve ima
 
 **Danas**
 - Kartica sa sljedećim namazom: odbrojavanje, trenutni vakat i traka koliko je vakta prošlo.
-- Vas dvoje jedno do drugog: 5 crtica za svakog i **zajednički niz** 🔥 (dani kad ste OBOJE klanjali svih 5).
-- Označavanje jednim dodirom: **U vaktu** (+3), **Kasnije** (pred kraj vakta, +2), **Naklanjano** (nakon isteka, +1), **Propušteno** (ide u kaza). Uz to **u džematu** (+1).
-- Aplikacija sama predloži status prema tome kad označavaš.
-- Ne može se označiti namaz čiji vakat još nije nastupio.
-- Možeš se vratiti do 6 dana unazad ako si zaboravio/la označiti.
-- **Podsjeti partnera** 💚: kad drugi nije klanjao trenutni namaz, pošalješ mu push obavijest.
-- Kad oboje klanjate svih 5: „MašaAllah, svih pet. Oboje.“
+- Vas dvoje jedno do drugog i **zajednički niz** 🔥 (dani kad ste oboje klanjali svih 5).
+- Označavanje jednim dodirom: **U vaktu** (+3), **Kasnije** (+2), **Naklanjano** (+1), **Propušteno** (ide u kaza), plus **u džematu** (+1). Aplikacija sama predloži status.
+- **Aktivnost uživo**: „Azra je klanjala podne u džematu 🕌“, „Elmo te podsjeća: ikindija još čeka 💚“.
+- Ajet ili hadis dana, Džuma, Ramazan, bijeli dani i bajrami.
+- Ulaz u tespih i do 6 dana unazad za zaboravljene oznake.
 
-**Takmičenje**
-- Rezultat za sedmicu ili mjesec, s animiranom trakom ko vodi.
-- **Okladica sedmice** (kafa, večera, film…), zajednička za oboje.
-- Detalji po kategorijama, 7 bedževa (Sabahlija, Puna sedmica, Ruku pod ruku, Džematlija…) i historija prethodnih sedmica s pobjednicima.
+**Zajedno** (najviše o timu, malo i o takmičenju)
+- Zajednički cilj sedmice: **70 namaza** (vas dvoje, svih pet, svaki dan) s animiranim prstenom.
+- Pregled sedmice po danima i **3 timska izazova** koja se mijenjaju svake sedmice (Sabah zajedno, Puni dani, Džematlije, Salavati…).
+- **Nagrada za tim**: „Kad ispunimo cilj, idemo na baklavu 🍯“.
+- „Ko vodi?“: prijateljski rezultat za sedmicu ili mjesec, detalji, historija i bedževi.
 
-**Statistika**
-- Procenat klanjanih i namaza u vaktu, lični niz, mapa 17 sedmica i statistika po namazima („najčešće kasni“).
-- **Kaza brojač**: propušteni namazi se dodaju sami, a ti ih smanjuješ kad naklanjaš.
+**Tespih**: veliki brojač sa zrnima, haptikom i konfetama kad ispuniš cilj. Pet zikrova, a cilj je **zajednički** (tvoji + njeni).
 
-**Obavijesti**
-- Kad nastupi vakat (može se uključiti ili isključiti za svaki namaz posebno).
-- Podsjetnik 15, 30 ili 45 min prije isteka vakta, **samo ako još nisi označio/la**.
-- Kad partner klanja ili te podsjeti.
+**Statistika**: procenti, mapa 17 sedmica, statistika po namazima i kaza brojač.
 
-**Vaktovi**
-- Zvanična vaktija IZ BiH (vaktija.ba) za 29 gradova u BiH i Sandžaku. Keširaju se 14 dana unaprijed, pa rade i offline.
-- Za ostale gradove, ili kad nema interneta, vaktovi se računaju astronomski i označeni su kao „približno“.
-- Hidžretski datum.
+**Obavijesti**: kad nastupi vakat, podsjetnik prije isteka vakta (samo ako namaz nije označen) i obavijesti od partnera.
 
-**Dizajn**
-- Fraunces + Manrope fontovi, topla „pergament“ paleta po danu i duboka zelena po noći, zlato samo za ono što je bitno, i diskretni geometrijski uzorak (rub el hizb).
-- Animacije su kratke i ease-out, bez pretjerivanja: blago smanjenje na dodir, bottom sheet koji se povuče prstom, haptika.
-- Poštuje „Reduce motion“, svijetlu i tamnu temu i accessibility labele.
+**Vaktovi**: zvanična vaktija IZ BiH (vaktija.ba) za Banoviće i još 29 gradova, keširana 14 dana unaprijed (radi i offline). Bez interneta vaktovi se računaju i označeni su kao „približno“.
 
 ---
 
-## Pokretanje (za razvoj)
+## 1. Povezivanje vas dvoje (Supabase, besplatno)
+
+Bez ovoga aplikacija radi u **lokalnom režimu**: sve je samo na jednom telefonu, a partner je prikazan s primjer-podacima.
+
+1. Napravi račun i projekat na [supabase.com](https://supabase.com). Besplatni plan je i više nego dovoljan.
+2. **SQL Editor** → zalijepi cijeli [`supabase/schema.sql`](supabase/schema.sql) → **Run**.
+3. **Authentication → Sign In / Providers** → uključi **Allow anonymous sign-ins**.
+4. **Project Settings → API** → kopiraj `Project URL` i `anon public` ključ u novi fajl `azra-elmo/.env`:
+   ```
+   EXPO_PUBLIC_SUPABASE_URL=https://....supabase.co
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+   ```
+5. U aplikaciji: Elmo klikne **Napravi naš par** i dobije kod od 6 znakova, a Azra na svom telefonu upiše taj kod. Gotovo, sve se sinhronizuje uživo.
+
+Kod je i ključ za vraćanje: na novom telefonu ili nakon reinstalacije upišeš isti kod i izabereš sebe, i sva historija se vrati.
+
+> Napomena: besplatni Supabase projekat se pauzira ako se 7 dana uopšte ne koristi. Ako svaki dan klanjate i označavate, to se neće desiti 🙂
+
+## 2. Priprema na Macu (jednom)
 
 ```bash
-cd azra-elmo
+# Node 20+ (https://nodejs.org) i Git, pa:
+git clone https://github.com/iamelmirr/todoapp.git
+cd todoapp/azra-elmo
 npm install
-npx expo start
 ```
 
-Skeniraj QR kod aplikacijom **Expo Go** (iPhone: App Store, Android: Play Store). Telefon i računar moraju biti na istoj mreži (ili koristi `npx expo start --tunnel`).
+## 3. Elmo: Xiaomi / Android (besplatno)
 
-## Povezivanje dva telefona (Supabase, besplatno)
-
-Bez ovoga aplikacija radi u **lokalnom režimu**: sve ostaje na telefonu, a partner je prikazan s primjer-podacima.
-
-1. Napravi besplatan projekat na [supabase.com](https://supabase.com).
-2. **SQL Editor** → zalijepi i pokreni [`supabase/schema.sql`](supabase/schema.sql).
-3. **Authentication → Sign In / Providers** → uključi **Allow anonymous sign-ins**.
-4. **Project Settings → API**: kopiraj URL i `anon` ključ u fajl `.env` (vidi `.env.example`):
-   ```
-   EXPO_PUBLIC_SUPABASE_URL=...
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=...
-   ```
-5. U aplikaciji: jedno od vas klikne **Napravi naš par** i dobije kod od 6 znakova. Drugo upiše taj kod.
-
-Kod služi i za vraćanje: na novom telefonu ili nakon reinstalacije upišeš isti kod, izabereš sebe i sva historija se vrati.
-Svako može mijenjati samo svoje namaze (Row Level Security), a okladica je zajednička.
-
-## Push obavijesti od partnera
-
-„Podsjeti Azru“ i „Elmo je klanjao podne“ koriste Expo push servis. Za to treba EAS projekat:
-
+**Varijanta A: EAS (najlakše, bez Android Studija)**
 ```bash
 npm i -g eas-cli
-eas login
-eas init          # upiše projectId u app.json
-```
-
-## Instalacija na telefone
-
-**Elmo (Xiaomi / Android):** besplatno
-```bash
+eas login            # besplatan Expo račun
+eas init             # poveže projekat
 eas build -p android --profile preview
 ```
-Dobiješ link za `.apk`, otvoriš ga na telefonu i instaliraš.
-> Xiaomi/MIUI: Postavke → Aplikacije → Azra & Elmo → **Ušteda baterije: Bez ograničenja** i uključi **Autostart**, inače MIUI zna zakasniti s obavijestima.
+Dobiješ link za `.apk`, otvoriš ga na Xiaomiju i instaliraš (dozvoli „Instaliraj nepoznate aplikacije“).
 
-**Azra (iPhone):** Apple ne dozvoljava instalaciju bez potpisa, pa su opcije:
-1. **Apple Developer račun (99 $/god)** → `eas build -p ios --profile preview` (ad-hoc), ili `--profile production` pa `eas submit` na **TestFlight**. Najstabilnije: prava aplikacija sa svim obavijestima.
-2. **Besplatno, Expo Go:** dok Elmo drži `npx expo start --tunnel` upaljenim, Azra otvori aplikaciju kroz Expo Go. Dobro za probu, ali ne radi bez računara.
+**Varijanta B: lokalno** (Android Studio na Macu, telefon na USB-u s uključenim USB debuggingom):
+```bash
+npx expo run:android --variant release
+```
 
-## Testovi
+**Xiaomi/MIUI/HyperOS** inače zna kasniti s obavijestima. Podesi ovo:
+Postavke → Aplikacije → Naš namaz → **Ušteda baterije: Bez ograničenja**, uključi **Autostart** i dozvoli sve obavijesti.
+
+## 4. Azra: iPhone (besplatno, preko Maca)
+
+Za ovo treba **Xcode** (besplatan, iz App Storea) i obični Apple ID. Plaćeni developer račun nije potreban.
 
 ```bash
-npm run typecheck       # TypeScript
-npx expo lint           # ESLint
-npm test                # unit testovi (vaktovi, bodovanje, nizovi, obavijesti, hidžra…)
-npm run export:web && npm run test:e2e        # E2E u browseru (iPhone veličina) kroz cijelu aplikaciju
-SHOTS=1 npm run test:e2e                        # + screenshotovi u docs/screenshots
+npm run ios:free     # IOS_FREE=1 expo prebuild -p ios --clean  → otvori Xcode
+```
+U Xcodeu:
+1. Lijevo klikni plavu ikonu projekta (prvi red) → target aplikacije → **Signing & Capabilities** → **Team: dodaj svoj Apple ID (Personal Team)**.
+2. Ako Xcode javi grešku za Bundle Identifier, promijeni ga u nešto svoje, npr. `ba.nasnamaz.azra`.
+3. Spoji iPhone kablom, izaberi ga gore kao uređaj, pa klikni **▶ Run**.
+4. Na iPhoneu uključi: Postavke → Privatnost i sigurnost → **Developer Mode**. Zatim Postavke → Općenito → VPN i upravljanje uređajem → **vjeruj svom Apple ID-u**.
+
+⚠️ **Ograničenja besplatnog Apple ID-a:**
+- Aplikacija radi **7 dana**, a onda je treba ponovo pokrenuti iz Xcodea (spoji iPhone i klikni ▶ Run, traje minutu). **Podaci ostaju.**
+- Apple ne dozvoljava **push** obavijesti bez plaćenog računa, pa Azra „Podsjeti“ i „Elmo je klanjao“ vidi **u aplikaciji** (Aktivnost, uživo čim je otvori). **Vaktovi i podsjetnici prije isteka vakta rade normalno**, jer su to lokalne obavijesti.
+
+**Alternativa za probu:** Expo Go iz App Storea + `npx expo start --tunnel` na Macu. Radi samo dok je Mac upaljen.
+
+## 5. Push od Azre do Elme (opcionalno, besplatno)
+
+Da Elmo dobije push kad Azra klanja ili ga podsjeti (Android), treba besplatni Firebase:
+1. [console.firebase.google.com](https://console.firebase.google.com) → novi projekat → dodaj Android aplikaciju s package nazivom `ba.nasnamaz.app` → preuzmi `google-services.json` u `azra-elmo/`.
+2. U `app.json` pod `"android"` dodaj `"googleServicesFile": "./google-services.json"`.
+3. Firebase → Project settings → Service accounts → **Generate new private key**, pa `eas credentials` → Android → **FCM V1** → upload tog JSON-a.
+4. Napravi novi APK (korak 3).
+
+---
+
+## Za razvoj
+
+```bash
+npx expo start           # QR → Expo Go
+npm run typecheck        # TypeScript
+npx expo lint            # ESLint
+npm test                 # unit testovi
+npm run export:web && npm run test:e2e   # E2E kroz cijelu aplikaciju (iPhone veličina)
+SHOTS=1 npm run test:e2e                 # + screenshotovi u docs/screenshots
 ```
 
-## Struktura
-
 ```
-src/app/            ekrani (Expo Router): onboarding, (tabs)/index|takmicenje|statistika|postavke
-src/components/     UI: Sheet, PressableScale, Segmented, Toggle, ikone, kartice za „Danas“
-src/lib/            čista logika (testirana): vaktovi, bodovi, nizovi, bedževi, plan obavijesti, hidžra
+src/app/            ekrani: onboarding, tespih, (tabs)/index | zajedno | statistika | postavke
+src/components/     UI (Sheet, Celebration, ikone…), today/, team/, tespih/
+src/lib/            čista, testirana logika: vaktovi, bodovi, tim, izazovi, aktivnost, posebni dani, hidžra
 src/data/           store (zustand), lokalni i Supabase backend, vaktija.ba keš, obavijesti
-src/theme/          dizajn tokeni (boje, fontovi, razmaci, animacije)
-supabase/schema.sql baza + RLS + funkcije za uparivanje
-scripts/            generator ikone
+supabase/schema.sql baza + sigurnost (RLS) + uparivanje kodom
+plugins/            config plugin za besplatni iOS build
 ```
 
-> „I natječite se u dobru.“ (Kur’an, 2:148)
+> „I natječite se u dobru.“ (El-Bekare, 2:148)

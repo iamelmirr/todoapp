@@ -97,7 +97,7 @@ function Welcome({ onNext }: { onNext: () => void }) {
   return (
     <View style={{ flex: 1, justifyContent: 'space-between' }}>
       <View style={{ flex: 1, justifyContent: 'center' }}>
-        <Animated.View entering={FadeInDown.duration(600).easing(ease)} style={{ height: 260, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.hero[1], marginBottom: space.xxxl, justifyContent: 'flex-end', padding: space.xxl }}>
+        <Animated.View entering={FadeInDown.duration(600).easing(ease)} accessibilityLabel="Naš namaz — Azra i Elmo" style={{ height: 260, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.hero[1], marginBottom: space.xxxl, justifyContent: 'flex-end', padding: space.xxl }}>
           <StarPattern width={w} height={260} color="rgba(217,174,98,0.16)" />
           <View style={{ flexDirection: 'row', marginBottom: space.lg }}>
             <Avatar person="azra" size={48} ring />
@@ -108,12 +108,13 @@ function Welcome({ onNext }: { onNext: () => void }) {
           </Text>
         </Animated.View>
         <Animated.View entering={FadeInDown.delay(120).duration(600).easing(ease)}>
+          <Text variant="overline" tone="muted" style={{ marginBottom: space.sm }}>Naš namaz</Text>
           <Text variant="caption" tone="gold" style={{ fontFamily: font.displayItalic, fontSize: 17, lineHeight: 24, marginBottom: space.sm }}>
             Bismillahir-rahmanir-rahim
           </Text>
-          <Text variant="heading" style={{ fontSize: 26, lineHeight: 33 }}>Zajedno, namaz po namaz.</Text>
+          <Text variant="heading" style={{ fontSize: 26, lineHeight: 33 }}>Jedan tim. Pet namaza. Svaki dan.</Text>
           <Text tone="muted" style={{ marginTop: space.md }}>
-            Vaktovi, podsjetnici i blago takmičenje samo za vas dvoje. Da se podsjećate na dobro, i da dobro postane navika.
+            Vaktovi za Banoviće, podsjetnici i zajednički ciljevi samo za vas dvoje. Da se podsjećate na dobro, i da dobro postane navika.
           </Text>
         </Animated.View>
       </View>
