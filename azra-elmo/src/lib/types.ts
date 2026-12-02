@@ -1,0 +1,34 @@
+export type Person = 'azra' | 'elmo';
+export const PEOPLE: Person[] = ['azra', 'elmo'];
+
+export type PrayerKey = 'sabah' | 'podne' | 'ikindija' | 'aksam' | 'jacija';
+export const PRAYERS: PrayerKey[] = ['sabah', 'podne', 'ikindija', 'aksam', 'jacija'];
+
+/** on_time = u vaktu, late = kasnije ali u vaktu/odmah nakon, qada = naklanjano, missed = propušteno */
+export type PrayerStatus = 'on_time' | 'late' | 'qada' | 'missed';
+
+/** YYYY-MM-DD in the device's local time */
+export type DayKey = string;
+
+export interface PrayerLog {
+  person: Person;
+  day: DayKey;
+  prayer: PrayerKey;
+  status: PrayerStatus;
+  jamaah: boolean;
+  updatedAt: string;
+}
+
+export interface Wager {
+  weekStart: DayKey;
+  text: string;
+}
+
+export type ThemePref = 'system' | 'light' | 'dark';
+
+export interface NotificationPrefs {
+  adhan: Record<PrayerKey, boolean>;
+  /** minutes before the vakat ends; 0 = off */
+  reminderBefore: number;
+  partnerActivity: boolean;
+}

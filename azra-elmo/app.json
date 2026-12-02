@@ -1,0 +1,62 @@
+{
+  "expo": {
+    "name": "Azra & Elmo",
+    "slug": "azra-elmo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ba.azraelmo.namaz",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "remote-notification"
+        ]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#14382E",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "ba.azraelmo.namaz"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "Azra & Elmo",
+      "shortName": "Azra & Elmo",
+      "themeColor": "#14382E",
+      "backgroundColor": "#F5EFE3",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F5EFE3",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "dark": {
+            "backgroundColor": "#0D1411"
+          }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1F5C4A"
+        }
+      ]
+    ],
+    "scheme": "azraelmo",
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
