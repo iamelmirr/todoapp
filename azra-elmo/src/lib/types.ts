@@ -31,6 +31,8 @@ export interface NotificationPrefs {
   /** minutes before the vakat ends; 0 = off */
   reminderBefore: number;
   partnerActivity: boolean;
+  /** send my activity to the partner's ntfy app (free push for iPhone without a paid Apple account) */
+  ntfy: boolean;
 }
 
 export type DhikrKind = 'subhanallah' | 'elhamdulillah' | 'allahuekber' | 'salavat' | 'istigfar';

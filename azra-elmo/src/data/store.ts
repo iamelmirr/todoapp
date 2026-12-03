@@ -4,7 +4,8 @@ import type { Backend } from './backend';
 import { createCloudBackend, createCouple, joinCouple } from './cloudBackend';
 import { kv } from './kv';
 import { clearLocalData, createLocalBackend } from './localBackend';
-import { applySchedule, getPushToken, presentLocal, sendPush } from './notifications';
+import { applySchedule, getPushToken, presentLocal, SCHEDULE_DAYS, SCHEDULE_MAX, sendNtfy, sendPush } from './notifications';
+import { ntfyTopic } from '@/lib/ntfy';
 import { cloudConfigured } from './supabase';
 import { getTimes, loadTimesCache, prefetchVaktija } from './times';
 import { DEFAULT_CITY } from '@/lib/cities';
@@ -46,6 +47,7 @@ export const defaultSettings: Settings = {
     adhan: { sabah: true, podne: true, ikindija: true, aksam: true, jacija: true },
     reminderBefore: 30,
     partnerActivity: true,
+    ntfy: true,
   },
   mode: 'local',
   coupleId: null,
@@ -218,12 +220,24 @@ export const useApp = create<AppState>((set, get) => {
     await backend.addEvent(event).catch(() => {});
   }
 
-  async function notifyPartner(title: string, body: string) {
+  async function notifyPartner(title: string, body: string, opts: { urgent?: boolean; tags?: string[] } = {}) {
     const { settings, pushTokens } = get();
     if (!settings.me) return 'no-token' as const;
-    const token = pushTokens[partnerOf(settings.me)];
-    if (!token) return 'no-token' as const;
-    return (await sendPush(token, title, body)) ? ('sent' as const) : ('failed' as const);
+    const partner = partnerOf(settings.me);
+    // Expo/FCM push when the partner's build has it, otherwise free push through the ntfy app
+    const token = pushTokens[partner];
+    if (token) return (await sendPush(token, title, body)) ? ('sent' as const) : ('failed' as const);
+    if (settings.mode === 'cloud' && settings.coupleId && settings.notif.ntfy) {
+      const ok = await sendNtfy({
+        topic: ntfyTopic(settings.coupleId, partner),
+        title,
+        message: body,
+        priority: opts.urgent ? 5 : 4,
+        tags: opts.tags,
+      });
+      return ok ? ('sent' as const) : ('failed' as const);
+    }
+    return 'no-token' as const;
   }
 
   return {
@@ -313,12 +327,18 @@ export const useApp = create<AppState>((set, get) => {
       const isNewPrayed = log && (log.status === 'on_time' || log.status === 'late') && !isPrayed(prev?.status);
       if (isNewPrayed) {
         void pushEvent({ kind: 'prayed', prayer, status: log!.status, jamaah: log!.jamaah });
-        if (dayComplete(get().logs, me, day)) void pushEvent({ kind: 'day_complete' });
+        if (dayComplete(get().logs, me, day)) {
+          void pushEvent({ kind: 'day_complete' });
+          if (day === dayKey(new Date())) {
+            void notifyPartner(`${PERSON_NAME[me]}: svih pet danas ✨`, 'MašaAllah! Još samo ti pa je pun dan za tim.', { tags: ['sparkles'] });
+          }
+        }
       }
       if (isNewPrayed && day === dayKey(new Date())) {
         void notifyPartner(
           `${PERSON_NAME[me]} je ${verb(me, 'klanjao', 'klanjala')} ${PRAYER_ACC[prayer]} ${log!.jamaah ? 'u džematu 🕌' : '🤍'}`,
           'Tvoj red, inšallah.',
+          { tags: [log!.jamaah ? 'mosque' : 'white_heart'] },
         );
       }
     },
@@ -344,6 +364,7 @@ export const useApp = create<AppState>((set, get) => {
       return notifyPartner(
         `${PERSON_NAME[me]} te podsjeća 💚`,
         `${PRAYER_NAME[prayer]} još čeka. Hajde, stigneš!`,
+        { urgent: true, tags: ['green_heart'] },
       );
     },
 
@@ -409,7 +430,8 @@ export const useApp = create<AppState>((set, get) => {
       const plan = planNotifications({
         now: new Date(),
         today: dayKey(new Date()),
-        days: 6,
+        days: SCHEDULE_DAYS,
+        max: SCHEDULE_MAX,
         getTimes: timesFor,
         prefs: settings.notif,
         logs,

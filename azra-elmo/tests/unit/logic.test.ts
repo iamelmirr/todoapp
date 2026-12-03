@@ -226,7 +226,7 @@ const fixedT = (day: string) =>
 const prefs = {
   adhan: { sabah: true, podne: true, ikindija: true, aksam: true, jacija: true },
   reminderBefore: 30,
-  partnerActivity: true,
+  partnerActivity: true, ntfy: true,
 };
 
 describe('copy helpers', () => {
@@ -276,6 +276,16 @@ describe('notification plan', () => {
     });
     expect(many.length).toBe(MAX_PENDING);
     expect(many.find((n) => n.kind === 'reminder')?.body).toContain('označila');
+    // the schedule never just stops: last entry asks to open the app, after everything else
+    const last = many[many.length - 1];
+    expect(last.kind).toBe('renew');
+    expect(last.date > many[many.length - 2].date).toBe(true);
+    // Android: no 64 limit, two weeks fit
+    const android = planNotifications({
+      now: at('2026-12-02', '00:30'), today: '2026-12-02', days: 14, getTimes: fixedT, prefs, logs: {}, me: 'azra', max: 500,
+    });
+    // 14 days x (5 adhan + 5 reminders) + last night's jacija reminder (still running at 00:30) + renew
+    expect(android.length).toBe(14 * 10 + 1 + 1);
   });
 });
 

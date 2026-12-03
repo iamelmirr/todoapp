@@ -9,7 +9,7 @@ export interface PlannedNotification {
   date: Date;
   title: string;
   body: string;
-  kind: 'adhan' | 'reminder';
+  kind: 'adhan' | 'reminder' | 'renew';
 }
 
 /** iOS keeps at most 64 pending local notifications; stay well under. */
@@ -23,8 +23,10 @@ export function planNotifications(opts: {
   prefs: NotificationPrefs;
   logs: LogMap;
   me: Person;
+  /** iOS: MAX_PENDING; Android has no such limit */
+  max?: number;
 }): PlannedNotification[] {
-  const { now, today, days, getTimes, prefs, logs, me } = opts;
+  const { now, today, days, getTimes, prefs, logs, me, max = MAX_PENDING } = opts;
   const partner = PERSON_NAME[partnerOf(me)];
   const out: PlannedNotification[] = [];
   for (let i = -1; i < days; i++) {
@@ -55,5 +57,18 @@ export function planNotifications(opts: {
       }
     }
   }
-  return out.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, MAX_PENDING);
+  const sorted = out.sort((a, b) => a.date.getTime() - b.date.getTime());
+  if (sorted.length === 0) return sorted;
+  // if the app isn't opened for days, the schedule would silently run out — end it with a
+  // gentle "open the app" note so reminders never just stop
+  const kept = sorted.slice(0, max - 1);
+  const last = kept[kept.length - 1];
+  kept.push({
+    id: 'renew',
+    date: new Date(last.date.getTime() + 5 * 60_000),
+    kind: 'renew',
+    title: 'Otvori Naš namaz 🤍',
+    body: 'Da bi podsjetnici za vaktove stizali i narednih dana, samo otvori aplikaciju.',
+  });
+  return kept;
 }
